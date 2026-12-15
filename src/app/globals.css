@@ -105,6 +105,10 @@
         @apply outline-2 outline-offset-2;
     }
 
+    :is(input, select, textarea):focus {
+        @apply outline-2 -outline-offset-2 outline-primary;
+    }
+
     body {
         @apply min-h-dvh bg-linear-to-b from-surface to-surface-container text-on-surface antialiased;
     }

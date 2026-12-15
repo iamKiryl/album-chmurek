@@ -32,7 +32,6 @@ issue (non-blocking): `src/app/kolekcja/search-params.ts:4` Nieprawidłowa warto
 
 Poprawka: fix(collection): validate and apply rarity filter
 
-
 issue (non-blocking): `src/components/ui/dialog.tsx:28` Przycisk zamknięcia dialogu nie ma dostępnej nazwy dla czytników ekranu.
 
 Poprawka: fix(dialog): add accessible label to close button
