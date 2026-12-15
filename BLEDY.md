@@ -11,3 +11,9 @@ Poprawka: fix(przyklad): include the last item
 ```
 
 ## Znalezione błędy
+
+issue (blocking): `src/lib/session/role.ts:18` Użytkownik bez poprawnego cookies dostaje rolę Obserwatora zamiast Gościa.
+
+issue (non-blocking): `src/lib/session/actions.ts:8` Brak walidacji pozwala zapisać nieprawidłową rolę w cookies.
+
+Poprawka: fix(session): validate role updates and default to guest
