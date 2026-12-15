@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { raritySchema, weatherSchema } from '@/lib/clouds/schemas';
+
+const sightingCloudSchema = z
+    .object({
+        id: z.string(),
+        name: z.string(),
+        rarity: raritySchema,
+        weather: weatherSchema,
+        image_url: z.string(),
+    })
+    .transform(({ image_url, ...cloud }) => ({
+        ...cloud,
+        imageUrl: image_url,
+    }));
+
+export const sightingSchema = z
+    .object({
+        id: z.number().int(),
+        cloud: sightingCloudSchema,
+        spotted_on: z.iso.date(),
+        place: z.string(),
+        note: z.string().nullable(),
+        created_at: z.iso.datetime(),
+    })
+    .transform(({ spotted_on, created_at, ...sighting }) => ({
+        ...sighting,
+        spottedOn: spotted_on,
+        createdAt: created_at,
+    }));
+
+export type Sighting = z.infer<typeof sightingSchema>;
