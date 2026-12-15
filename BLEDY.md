@@ -17,3 +17,7 @@ issue (blocking): `src/lib/session/role.ts:18` Użytkownik bez poprawnego cookie
 issue (non-blocking): `src/lib/session/actions.ts:8` Brak walidacji pozwala zapisać nieprawidłową rolę w cookies.
 
 Poprawka: fix(session): validate role updates and default to guest
+
+issue (blocking): `src/lib/api.ts:23` Kilka wartości filtra jest wysyłanych jako jedna, co powoduje błąd 422.
+
+Poprawka: fix(api): handle multiple query values
