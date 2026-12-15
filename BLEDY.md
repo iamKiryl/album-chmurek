@@ -25,3 +25,9 @@ Poprawka: fix(api): handle multiple query values
 issue (non-blocking): `src/components/Header.tsx:12` Nagłówek powoduje poziome przewijanie strony na ekranach o szerokości 360 px.
 
 Poprawka: fix(header): make navigation responsive
+
+issue (blocking): `src/app/kolekcja/RarityFilter.tsx:11` Zmiana filtra aktualizuje URL, ale nie odświeża listy chmurek.
+
+issue (non-blocking): `src/app/kolekcja/search-params.ts:4` Nieprawidłowa wartość parametru rzadkosc powoduje błąd 422.
+
+Poprawka: fix(collection): validate and apply rarity filter

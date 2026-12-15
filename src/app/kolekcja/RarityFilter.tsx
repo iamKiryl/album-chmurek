@@ -10,6 +10,9 @@ const options = [null, ...RARITIES];
 export function RarityFilter() {
     const [{ rzadkosc }, setSearchParams] = useQueryStates(
         collectionSearchParams,
+        {
+            shallow: false,
+        },
     );
 
     return (
