@@ -30,3 +30,25 @@ export const sightingSchema = z
     }));
 
 export type Sighting = z.infer<typeof sightingSchema>;
+
+export const sightingFormSchema = z.object({
+    cloudId: z.string().min(1, 'Wybierz chmurkę.'),
+    spottedOn: z.iso
+        .date('Wybierz poprawną datę.')
+        .refine(
+            (date) => date <= new Date().toLocaleDateString('sv-SE'),
+            'Data obserwacji nie może być z przyszłości.',
+        ),
+    place: z
+        .string()
+        .trim()
+        .min(1, 'Podaj miejsce obserwacji.')
+        .max(80, 'Miejsce może mieć maksymalnie 80 znaków.'),
+    note: z
+        .string()
+        .trim()
+        .max(500, 'Notatka może mieć maksymalnie 500 znaków.')
+        .optional(),
+});
+
+export type SightingFormValues = z.infer<typeof sightingFormSchema>;

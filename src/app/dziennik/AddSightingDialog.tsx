@@ -16,16 +16,56 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Cloud } from '@/lib/clouds/schemas';
 import { cn } from '@/lib/utils';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import {
+    sightingFormSchema,
+    type SightingFormValues,
+} from '@/lib/sightings/schemas';
+
+type FieldErrorProps = {
+    id: string;
+    message?: string;
+};
+
+function FieldError({ id, message }: FieldErrorProps) {
+    if (!message) return null;
+
+    return (
+        <p id={id} className="text-sm text-error">
+            {message}
+        </p>
+    );
+}
 
 type AddSightingDialogProps = {
     clouds: Pick<Cloud, 'id' | 'name'>[];
 };
 
 export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm<SightingFormValues>({
+        resolver: zodResolver(sightingFormSchema),
+        defaultValues: {
+            cloudId: '',
+            spottedOn: '',
+            place: '',
+            note: '',
+        },
+    });
+
     const fieldClassName =
         'rounded-xl border-2 border-outline-variant text-base';
     return (
-        <Dialog>
+        <Dialog
+            onOpenChange={(open) => {
+                if (!open) reset();
+            }}
+        >
             <DialogTrigger asChild>
                 <Button>
                     <PlusIcon aria-hidden />
@@ -41,20 +81,27 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                 </DialogDescription>
 
                 <form
+                    noValidate
                     className="flex flex-col gap-4"
-                    onSubmit={(event) => event.preventDefault()}
+                    onSubmit={handleSubmit(() => {
+                        // TODO: Save observation using a Server Action.
+                    })}
                 >
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="cloudId">Chmurka</Label>
                         <div className="relative">
                             <Select
+                                {...register('cloudId')}
                                 className={cn(
                                     fieldClassName,
                                     'appearance-none pr-10',
                                 )}
                                 id="cloudId"
-                                name="cloudId"
                                 defaultValue=""
+                                aria-invalid={!!errors.cloudId}
+                                aria-describedby={
+                                    errors.cloudId ? 'cloudId-error' : undefined
+                                }
                                 required
                             >
                                 <option value="" disabled>
@@ -71,36 +118,65 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                                 className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
                             />
                         </div>
+
+                        <FieldError
+                            id="cloudId-error"
+                            message={errors.cloudId?.message}
+                        />
                     </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="spottedOn">Data obserwacji</Label>
                         <Input
+                            {...register('spottedOn')}
                             className={fieldClassName}
                             id="spottedOn"
-                            name="spottedOn"
                             type="date"
+                            aria-invalid={!!errors.spottedOn}
+                            aria-describedby={
+                                errors.spottedOn ? 'spottedOn-error' : undefined
+                            }
                             required
+                        />
+                        <FieldError
+                            id="spottedOn-error"
+                            message={errors.spottedOn?.message}
                         />
                     </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="place">Miejsce</Label>
                         <Input
+                            {...register('place')}
                             className={fieldClassName}
                             id="place"
-                            name="place"
                             placeholder="np. Park miejski"
+                            aria-invalid={!!errors.place}
+                            aria-describedby={
+                                errors.place ? 'place-error' : undefined
+                            }
                             required
+                        />
+                        <FieldError
+                            id="place-error"
+                            message={errors.place?.message}
                         />
                     </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="note">Notatka (opcjonalnie)</Label>
                         <Textarea
+                            {...register('note')}
                             className={fieldClassName}
                             id="note"
-                            name="note"
+                            aria-invalid={!!errors.note}
+                            aria-describedby={
+                                errors.note ? 'note-error' : undefined
+                            }
+                        />
+                        <FieldError
+                            id="note-error"
+                            message={errors.note?.message}
                         />
                     </div>
 
