@@ -31,3 +31,8 @@ issue (blocking): `src/app/kolekcja/RarityFilter.tsx:11` Zmiana filtra aktualizu
 issue (non-blocking): `src/app/kolekcja/search-params.ts:4` Nieprawidłowa wartość parametru rzadkosc powoduje błąd 422.
 
 Poprawka: fix(collection): validate and apply rarity filter
+
+
+issue (non-blocking): `src/components/ui/dialog.tsx:28` Przycisk zamknięcia dialogu nie ma dostępnej nazwy dla czytników ekranu.
+
+Poprawka: fix(dialog): add accessible label to close button
