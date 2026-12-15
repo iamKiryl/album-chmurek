@@ -21,3 +21,7 @@ Poprawka: fix(session): validate role updates and default to guest
 issue (blocking): `src/lib/api.ts:23` Kilka wartości filtra jest wysyłanych jako jedna, co powoduje błąd 422.
 
 Poprawka: fix(api): handle multiple query values
+
+issue (non-blocking): `src/components/Header.tsx:12` Nagłówek powoduje poziome przewijanie strony na ekranach o szerokości 360 px.
+
+Poprawka: fix(header): make navigation responsive
