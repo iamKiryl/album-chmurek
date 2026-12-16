@@ -1,7 +1,12 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
 import { ChevronDownIcon, PlusIcon } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -15,14 +20,10 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Cloud } from '@/lib/clouds/schemas';
-import { cn } from '@/lib/utils';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
 import {
     sightingFormSchema,
     type SightingFormValues,
 } from '@/lib/sightings/schemas';
-import { useState } from 'react';
 import { createSighting } from '@/lib/sightings/actions';
 
 type FieldErrorProps = {
@@ -51,6 +52,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
         handleSubmit,
         reset,
         setError,
+        setFocus,
         formState: { errors, isSubmitting },
     } = useForm<SightingFormValues>({
         resolver: zodResolver(sightingFormSchema),
@@ -61,6 +63,18 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
             note: '',
         },
     });
+
+    useEffect(() => {
+        if (isSubmitting) return;
+
+        const field = sightingFormSchema
+            .keyof()
+            .options.find((name) => errors[name]?.type === 'server');
+
+        if (field) {
+            setFocus(field);
+        }
+    }, [errors, isSubmitting, setFocus]);
 
     async function onSubmit(values: SightingFormValues) {
         try {
@@ -95,8 +109,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
         }
     }
 
-    const fieldClassName =
-        'rounded-xl border-2 border-outline-variant text-base';
+    const fieldClassName = 'rounded-xl border text-base';
     return (
         <Dialog
             open={open}
