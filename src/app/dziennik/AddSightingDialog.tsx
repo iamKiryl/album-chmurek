@@ -22,6 +22,8 @@ import {
     sightingFormSchema,
     type SightingFormValues,
 } from '@/lib/sightings/schemas';
+import { useState } from 'react';
+import { createSighting } from '@/lib/sightings/actions';
 
 type FieldErrorProps = {
     id: string;
@@ -43,11 +45,13 @@ type AddSightingDialogProps = {
 };
 
 export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
+    const [open, setOpen] = useState(false);
     const {
         register,
         handleSubmit,
         reset,
-        formState: { errors },
+        setError,
+        formState: { errors, isSubmitting },
     } = useForm<SightingFormValues>({
         resolver: zodResolver(sightingFormSchema),
         defaultValues: {
@@ -58,11 +62,47 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
         },
     });
 
+    async function onSubmit(values: SightingFormValues) {
+        try {
+            const result = await createSighting(values);
+            if (result.ok) {
+                reset();
+                setOpen(false);
+                return;
+            }
+
+            if (result.fieldErrors) {
+                for (const field of sightingFormSchema.keyof().options) {
+                    const message = result.fieldErrors[field];
+
+                    if (message) {
+                        setError(field, { type: 'server', message });
+                    }
+                }
+            }
+
+            if (result.message) {
+                setError('root', {
+                    type: 'server',
+                    message: result.message,
+                });
+            }
+        } catch {
+            setError('root', {
+                type: 'server',
+                message: 'Nie udało się połączyć z serwerem. Spróbuj ponownie.',
+            });
+        }
+    }
+
     const fieldClassName =
         'rounded-xl border-2 border-outline-variant text-base';
     return (
         <Dialog
+            open={open}
             onOpenChange={(open) => {
+                if (isSubmitting) return;
+                setOpen(open);
                 if (!open) reset();
             }}
         >
@@ -83,9 +123,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                 <form
                     noValidate
                     className="flex flex-col gap-4"
-                    onSubmit={handleSubmit(() => {
-                        // TODO: Save observation using a Server Action.
-                    })}
+                    onSubmit={handleSubmit(onSubmit)}
                 >
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="cloudId">Chmurka</Label>
@@ -97,7 +135,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                                     'appearance-none pr-10',
                                 )}
                                 id="cloudId"
-                                defaultValue=""
+                                disabled={isSubmitting}
                                 aria-invalid={!!errors.cloudId}
                                 aria-describedby={
                                     errors.cloudId ? 'cloudId-error' : undefined
@@ -131,6 +169,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                             {...register('spottedOn')}
                             className={fieldClassName}
                             id="spottedOn"
+                            disabled={isSubmitting}
                             type="date"
                             aria-invalid={!!errors.spottedOn}
                             aria-describedby={
@@ -150,6 +189,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                             {...register('place')}
                             className={fieldClassName}
                             id="place"
+                            disabled={isSubmitting}
                             placeholder="np. Park miejski"
                             aria-invalid={!!errors.place}
                             aria-describedby={
@@ -170,6 +210,7 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                             className={fieldClassName}
                             id="note"
                             aria-invalid={!!errors.note}
+                            disabled={isSubmitting}
                             aria-describedby={
                                 errors.note ? 'note-error' : undefined
                             }
@@ -180,14 +221,26 @@ export function AddSightingDialog({ clouds }: AddSightingDialogProps) {
                         />
                     </div>
 
+                    {errors.root?.message && (
+                        <p role="alert" className="text-sm text-error">
+                            {errors.root.message}
+                        </p>
+                    )}
+
                     <div className="flex flex-wrap justify-end gap-2">
                         <DialogClose asChild>
-                            <Button type="button" variant="outline">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isSubmitting}
+                            >
                                 Anuluj
                             </Button>
                         </DialogClose>
 
-                        <Button type="submit">Zapisz</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? 'Zapisywanie…' : 'Zapisz'}
+                        </Button>
                     </div>
                 </form>
             </DialogContent>

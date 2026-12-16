@@ -52,3 +52,25 @@ export const sightingFormSchema = z.object({
 });
 
 export type SightingFormValues = z.infer<typeof sightingFormSchema>;
+
+export const sightingValidationErrorSchema = z.object({
+    detail: z
+        .array(
+            z.object({
+                type: z.enum([
+                    'missing',
+                    'unknown_cloud',
+                    'date_parsing',
+                    'date_in_future',
+                    'string_too_long',
+                    'already_spotted',
+                ]),
+                loc: z.tuple([
+                    z.literal('body'),
+                    z.enum(['cloud_id', 'spotted_on', 'place', 'note']),
+                ]),
+                msg: z.string(),
+            }),
+        )
+        .min(1),
+});
