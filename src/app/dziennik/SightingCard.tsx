@@ -17,7 +17,7 @@ export function SightingCard({ sighting }: { sighting: Sighting }) {
             <div className="flex w-26 shrink-0 flex-col items-center gap-2 text-center lg:w-32">
                 <Image
                     src={cloud.imageUrl}
-                    alt={cloud.name}
+                    alt=""
                     width={220}
                     height={235}
                     className="h-auto w-22 lg:w-28"

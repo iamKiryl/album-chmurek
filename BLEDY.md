@@ -12,9 +12,9 @@ Poprawka: fix(przyklad): include the last item
 
 ## Znalezione błędy
 
-issue (blocking): `src/lib/session/role.ts:18` Użytkownik bez poprawnego cookies dostaje rolę Obserwatora zamiast Gościa.
+issue (blocking): `src/lib/session/role.ts:18` Użytkownik bez prawidłowego pliku cookie otrzymuje rolę Obserwatora zamiast Gościa.
 
-issue (non-blocking): `src/lib/session/actions.ts:8` Brak walidacji pozwala zapisać nieprawidłową rolę w cookies.
+issue (non-blocking): `src/lib/session/actions.ts:8` Brak walidacji pozwala zapisać nieprawidłową rolę w pliku cookie.
 
 Poprawka: fix(session): validate role updates and default to guest
 
@@ -35,3 +35,7 @@ Poprawka: fix(collection): validate and apply rarity filter
 issue (non-blocking): `src/components/ui/dialog.tsx:28` Przycisk zamknięcia dialogu nie ma dostępnej nazwy dla czytników ekranu.
 
 Poprawka: fix(dialog): add accessible label to close button
+
+issue (non-blocking): `src/components/CloudCard.tsx:18` Tekst alternatywny obrazka powtarza imię chmurki z nagłówka, przez co imię pojawia się dwukrotnie w dostępnej nazwie linku.
+
+Poprawka: fix(a11y): avoid repeating cloud names on cards
